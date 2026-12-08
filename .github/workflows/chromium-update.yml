@@ -1,0 +1,48 @@
+name: Chromium-Update
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      ref: ${{ steps.check.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Electron und Sicherheitsupdates holen
+        run: npm update electron electron-chrome-extensions electron-chrome-web-store @ghostery/adblocker-electron electron-updater
+      - id: check
+        name: Hat sich etwas geändert?
+        run: |
+          if git diff --quiet package-lock.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            ELECTRON=$(node -p "require('electron/package.json').version")
+            npm version patch --no-git-tag-version
+            VERSION=$(node -p "require('./package.json').version")
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Chromium-Update: Electron $ELECTRON (Streifzug $VERSION)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: bump
+    if: needs.bump.outputs.changed == 'true'
+    uses: ./.github/workflows/release.yml
+    with:
+      ref: ${{ needs.bump.outputs.ref }}
+    secrets: inherit
