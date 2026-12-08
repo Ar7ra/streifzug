@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Privater Tab</title>
+  <link rel="stylesheet" href="streifzug://assets/pages.css">
+  <style>
+    :root { --accent: #8b5cf6; }
+    body.tor { --accent: #9b5bbd; }
+    body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 10vh 24px 40px;
+      background: radial-gradient(1100px 520px at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), var(--bg); }
+    .logo { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+    .logo svg { width: 46px; height: 46px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    h1 { margin: 0; font-size: 30px; font-weight: 650; letter-spacing: -.4px; }
+    .sub { color: var(--fg2); margin: 0 0 26px; text-align: center; }
+    form { width: min(620px, 100%); position: relative; margin-bottom: 28px; }
+    form svg { position: absolute; left: 16px; top: 15px; width: 18px; height: 18px; fill: none; stroke: var(--fg2); stroke-width: 2; stroke-linecap: round; }
+    #q { width: 100%; height: 48px; border-radius: 24px; padding: 0 20px 0 46px; font-size: 15.5px; border: 1px solid var(--line); background: var(--card); }
+    #q:focus { box-shadow: 0 0 0 2px var(--accent); }
+    #q:disabled { opacity: .55; }
+    .status { width: min(620px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 22px; }
+    .status .row { display: flex; align-items: center; gap: 10px; }
+    .status .t { font-weight: 600; flex: 1; }
+    .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 12px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #aaa; flex: none; }
+    .dot.ready { background: #1e8e3e; } .dot.connecting, .dot.downloading, .dot.verifying { background: #f29900; } .dot.error { background: #d93025; }
+    .msg { color: var(--fg2); font-size: 12.5px; margin-top: 6px; }
+    .cols { width: min(820px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .box h3 { margin: 0 0 8px; font-size: 14px; }
+    .box ul { margin: 0; padding-left: 18px; color: var(--fg2); font-size: 13px; }
+    .box li { margin: 4px 0; }
+    .acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="logo"><svg id="ic" viewBox="0 0 24 24"></svg><h1 id="h"></h1></div>
+  <p class="sub" id="sub"></p>
+  <div class="status" id="status" hidden>
+    <div class="row"><span class="dot" id="dot"></span><span class="t" id="st"></span><button class="btn sm" id="retry" hidden>Erneut versuchen</button></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="msg" id="msg"></div>
+    <div class="acts" id="toracts" hidden>
+      <button class="btn sm" id="check">Verbindung prüfen</button>
+      <button class="btn sm" id="newid">Neue Identität</button>
+      <button class="btn sm" id="pick">Eigenes tor.exe wählen…</button>
+    </div>
+  </div>
+  <form id="f"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" autocomplete="off" spellcheck="false"></form>
+  <div class="cols">
+    <div class="box"><h3 id="yes-h"></h3><ul id="yes"></ul></div>
+    <div class="box"><h3 id="no-h"></h3><ul id="no"></ul></div>
+  </div>
+  <script src="streifzug://assets/special.js"></script>
+</body>
+</html>

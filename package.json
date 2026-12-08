@@ -1,0 +1,92 @@
+{
+  "name": "streifzug",
+  "productName": "Streifzug",
+  "version": "1.2.0",
+  "description": "Streifzug – ein schlanker Chromium-Browser mit Tabs und Adresszeile in einer Zeile, Web-Apps in der Taskleiste und Chrome-/Firefox-Add-ons",
+  "main": "src/main.js",
+  "author": "Clem",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "adm-zip": "^0.5.16",
+    "cross-fetch": "^4.1.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-chrome-web-store": "^0.13.0",
+    "electron-updater": "^6.8.11",
+    "openpgp": "^6.3.3",
+    "tar": "^7.5.24",
+    "webextension-polyfill": "^0.12.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "de.clem.streifzug",
+    "productName": "Streifzug",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/vendor/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Streifzug",
+      "differentialPackage": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "executableName": "streifzug",
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "electronLanguages": [
+      "de",
+      "en-US"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Ar7ra",
+        "repo": "streifzug",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ar7ra/streifzug.git"
+  }
+}

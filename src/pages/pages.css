@@ -1,0 +1,32 @@
+[hidden] { display: none !important; }
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --fg: #1f2328; --fg2: #5d636c; --line: rgba(0,0,0,.09);
+  --hover: rgba(0,0,0,.05); --accent: #5b8def; --danger: #d93025; --field: #fff;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #202124; --card: #2a2c30; --fg: #e8eaed; --fg2: #9aa0a6; --line: rgba(255,255,255,.09); --hover: rgba(255,255,255,.06); --field: #303236; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Noto Sans", Ubuntu, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select { font: inherit; color: inherit; }
+.btn { height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.07); }
+.btn.danger { color: var(--danger); }
+.btn.sm { height: 27px; padding: 0 10px; font-size: 12.5px; }
+.ibtn { width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; cursor: pointer; display: inline-grid; place-items: center; color: var(--fg2); }
+.ibtn:hover { background: var(--hover); color: var(--fg); }
+.ibtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+input[type=text], input[type=search], input[type=url], select {
+  height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); padding: 0 11px; outline: 0;
+}
+input[type=text]:focus, input[type=search]:focus, input[type=url]:focus, select:focus { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
+.muted { color: var(--fg2); }
+.empty { color: var(--fg2); padding: 28px 0; text-align: center; }
+.favi { width: 16px; height: 16px; flex: none; border-radius: 3px; }
+.letter { width: 16px; height: 16px; flex: none; border-radius: 4px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; }

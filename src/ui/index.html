@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src * data: blob: crx:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Streifzug</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <div id="bar">
+    <div id="nav">
+      <button id="back" class="ib" title="Zurück (Alt+←)"></button>
+      <button id="forward" class="ib" title="Vorwärts (Alt+→)"></button>
+      <button id="reload" class="ib" title="Neu laden (F5)"></button>
+      <button id="home" class="ib" title="Startseite" hidden></button>
+    </div>
+    <button id="profile" hidden></button>
+    <div id="urlbox">
+      <span id="sec" title=""></span>
+      <input id="url" spellcheck="false" autocomplete="off" placeholder="Suchen oder Adresse eingeben">
+      <span id="zoom" class="chip" title="Zoom zurücksetzen" hidden></span>
+      <span id="blocked" class="chip" title="Blockierte Werbung und Tracker" hidden></span>
+      <button id="install" class="ib small" title="Als App in der Taskleiste speichern"></button>
+      <button id="star" class="ib small" title="Lesezeichen (Strg+D)"></button>
+    </div>
+    <div id="strip">
+      <div id="tabs"></div>
+      <button id="newtab" class="ib" title="Neuer Tab (Strg+T)"></button>
+      <div id="drag"></div>
+    </div>
+    <div id="right">
+      <button id="dl" class="ib" title="Downloads (Strg+J)" hidden><svg id="dlring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/></svg></button>
+      <browser-action-list id="actions" partition="persist:main" alignment="bottom left"></browser-action-list>
+      <button id="extbtn" class="ib" title="Erweiterungen" hidden></button>
+      <button id="menu" class="ib" title="Menü"></button>
+    </div>
+  </div>
+
+  <div id="findbar" hidden>
+    <input id="findinput" spellcheck="false" placeholder="Auf Seite suchen">
+    <span id="findcount"></span>
+    <button id="findprev" class="ib small" title="Vorheriger Treffer (Umschalt+F3)"></button>
+    <button id="findnext" class="ib small" title="Nächster Treffer (F3)"></button>
+    <button id="findclose" class="ib small" title="Schließen (Esc)"></button>
+  </div>
+  <div id="progress"></div>
+
+  <!-- Überlagerungen (nur sichtbar, wenn die Leiste das ganze Fenster abdeckt) -->
+  <div id="backdrop" hidden></div>
+  <div id="suggest" hidden></div>
+  <div id="extpanel" hidden>
+    <div class="ephead">Erweiterungen</div>
+    <div id="extrows"></div>
+    <div class="epfoot"><button id="extmanage" class="eplink">Erweiterungen verwalten</button></div>
+  </div>
+  <div id="ghost" hidden><img><span></span></div>
+
+  <div id="perm" class="bubble" hidden>
+    <div class="ptitle"></div>
+    <div class="ptext"></div>
+    <label class="remember"><input type="checkbox" checked> Entscheidung für diese Seite merken</label>
+    <div class="row end">
+      <button class="btn" data-a="deny">Blockieren</button>
+      <button class="btn primary" data-a="allow">Zulassen</button>
+    </div>
+  </div>
+
+  <div id="appdlg" class="modal" hidden>
+    <h2>Als App in der Taskleiste speichern</h2>
+    <div class="appgrid">
+      <div class="iconcol">
+        <canvas id="appicon" width="256" height="256"></canvas>
+        <div class="iconbtns">
+          <button class="btn sm" data-icon="site">Seitensymbol</button>
+          <button class="btn sm" data-icon="letter">Buchstabe</button>
+          <label class="btn sm">Bild wählen…<input type="file" id="iconfile" accept="image/*" hidden></label>
+          <input type="color" id="lettercolor" value="#5b8def" title="Farbe für Buchstaben-Symbol">
+        </div>
+      </div>
+      <div class="fields">
+        <label>Name<input id="appname" spellcheck="false"></label>
+        <label>Adresse<input id="appurl" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="appdesktop" checked> Verknüpfung auf dem Desktop</label>
+        <label class="check"><input type="checkbox" id="appstart" checked> Eintrag im Startmenü</label>
+        <p class="hint" id="apphint"></p>
+      </div>
+    </div>
+    <div class="row end">
+      <button class="btn" id="appcancel">Abbrechen</button>
+      <button class="btn primary" id="appsave">Speichern und öffnen</button>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+</body>
+</html>
