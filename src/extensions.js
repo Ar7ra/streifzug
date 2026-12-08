@@ -239,12 +239,29 @@ function convertFirefox(root, m, notes) {
   for (const cs of m.content_scripts || []) if (cs.js) cs.js = [POLYFILL_NAME, ...cs.js.filter(s => s !== POLYFILL_NAME)]
   for (const f of walk(root)) if (/\.html?$/i.test(f)) injectPolyfillIntoHtml(f)
   fixLocaleKeys(root, m, notes)
+  // Firefox-eigene Techniken, die es in Chromium nicht gibt → ehrlich warnen
+  try {
+    const firefoxOnly = walk(root).filter(f => f.endsWith('.js') && !f.endsWith(POLYFILL_NAME))
+      .some(f => /\b(exportFunction|cloneInto)\s*\(|\.wrappedJSObject\b/.test(fs.readFileSync(f, 'utf8')))
+    if (firefoxOnly) notes.push('⚠ Nutzt Firefox-Sonderfunktionen (exportFunction/wrappedJSObject), die es in Chromium nicht gibt – das Add-on lädt, wird aber vermutlich nicht oder nur teilweise funktionieren.')
+  } catch {}
 
   // Nur-Firefox-Funktionen
   if (m.page_action && !m.browser_action && !m.action) {
     if (m.manifest_version === 3) m.action = m.page_action; else m.browser_action = m.page_action
     delete m.page_action
+  } else if (m.page_action) {
+    // Chromium erlaubt nur EINEN Knopf pro Erweiterung – der Haupt-Knopf bleibt
+    delete m.page_action
+    notes.push('Zweiter Knopf in der Adressleiste (page_action) entfällt – Chromium erlaubt nur einen.')
   }
+  // Weitere Nur-Firefox-Schlüssel, an denen Chromium scheitert
+  delete m.theme
+  delete m.theme_experiment
+  delete m.experiment_apis
+  delete m.user_scripts
+  if (m.commands) for (const k of Object.keys(m.commands)) if (/_execute_(sidebar_action|page_action)/.test(k)) delete m.commands[k]
+  for (const key of ['browser_action', 'action', 'options_ui']) if (m[key]) { delete m[key].browser_style; delete m[key].theme_icons; delete m[key].default_area }
   if (m.sidebar_action) { notes.push('Seitenleisten (sidebar_action) gibt es in Chromium nicht – dieser Teil fehlt.'); delete m.sidebar_action }
   if (m.permissions) m.permissions = m.permissions.map(p => p === 'menus' ? 'contextMenus' : p).filter(p => !['menus.overrideContext', 'theme', 'find', 'browserSettings', 'pkcs11', 'captivePortal', 'dns', 'geckoProfiler', 'proxy', 'userScripts'].includes(p))
   if (m.optional_permissions) m.optional_permissions = m.optional_permissions.map(p => p === 'menus' ? 'contextMenus' : p)

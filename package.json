@@ -1,7 +1,7 @@
 {
   "name": "streifzug",
   "productName": "Streifzug",
-  "version": "1.2.1",
+  "version": "1.3.1",
   "description": "Streifzug – ein schlanker Chromium-Browser mit Tabs und Adresszeile in einer Zeile, Web-Apps in der Taskleiste und Chrome-/Firefox-Add-ons",
   "main": "src/main.js",
   "author": "Clem",

@@ -50,7 +50,9 @@ const state = {
       torAdblock: true,
       autoUpdate: true,
       popupBlock: true,
-      popupAllow: []
+      popupAllow: [],
+      fingerprintProtect: true,
+      fpExceptions: []
     })
     this.bookmarks = new Store('lesezeichen', { items: [] })
     this.history = new Store('verlauf', { items: [] })

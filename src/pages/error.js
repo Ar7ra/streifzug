@@ -26,9 +26,12 @@ document.getElementById('retry').onclick = () => { location.href = url }
 document.getElementById('back').onclick = () => history.go(-2)
 
 const insecure = p.get('insecure')
-if (insecure && p.get('profile') !== 'tor') {
+if (insecure) {
+  const tor = p.get('profile') === 'tor'
   document.getElementById('t').textContent = 'Keine sichere Verbindung möglich'
-  document.getElementById('d').textContent = `${host} bietet anscheinend kein HTTPS an. Streifzug hat die Seite deshalb nicht geladen. Unverschlüsselt kann dein Provider (oder jeder im WLAN) mitlesen und Inhalte verändern.`
+  document.getElementById('d').textContent = tor
+    ? `${host} bietet kein HTTPS an. Im Tor-Fenster heißt das: Der letzte Tor-Knoten (Exit-Knoten) kann alles mitlesen und Inhalte verändern – z. B. Schadcode in Downloads einschleusen. Gib dort nichts Persönliches ein und lade nichts herunter. Die Ausnahme gilt nur, bis du das Tor-Fenster schließt.`
+    : `${host} bietet anscheinend kein HTTPS an. Streifzug hat die Seite deshalb nicht geladen. Unverschlüsselt kann dein Provider (oder jeder im WLAN) mitlesen und Inhalte verändern.`
   const b = document.getElementById('insecure')
   b.hidden = false
   b.onclick = async () => { await sz.invoke('allowHttp', insecure); location.href = insecure }

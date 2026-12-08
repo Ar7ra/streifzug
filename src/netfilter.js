@@ -6,6 +6,7 @@ const state = require('./state')
 
 const contexts = new Map() // Session → { kind, blocker }
 const upgraded = new Map() // webContentsId → ursprüngliche http-Adresse
+const tempHttp = { private: new Set(), tor: new Set() } // HTTP-Ausnahmen nur für diese Sitzung
 
 // ---------- Hilfen ----------
 const TRACK_PARAMS = new Set([
@@ -76,7 +77,7 @@ function onBeforeRequest(ses, d, cb) {
     try { u = new URL(d.url) } catch { return cb({}) }
     let changed = false
     if (settings().stripTracking || ctx.kind === 'tor') changed = stripTracking(u) || changed
-    if (u.protocol === 'http:' && httpsOnlyFor(ctx) && !u.port && !isLocalHost(u.hostname) && !domainMatches(u.hostname, settings().allowHttpHosts)) {
+    if (u.protocol === 'http:' && httpsOnlyFor(ctx) && !u.port && !isLocalHost(u.hostname) && !domainMatches(u.hostname, ctx.kind === 'normal' ? settings().allowHttpHosts : [...(tempHttp[ctx.kind] || [])])) {
       upgraded.set(d.webContentsId, d.url)
       u.protocol = 'https:'
       changed = true
@@ -203,4 +204,7 @@ function applyWebrtcAll() {
 
 function applyAll() { applyDns(); applyProxy() }
 
-module.exports = { install, setBlocker, kindOf, applyDns, applyProxy, applyWebrtc, applyWebrtcAll, applyAll, proxyConfig, upgraded, isLocalHost, siteOf, stripTracking, DOH, contexts }
+function allowHttpTemp(kind, host) { if (tempHttp[kind]) tempHttp[kind].add(host) }
+function clearHttpTemp(kind) { if (tempHttp[kind]) tempHttp[kind].clear() }
+
+module.exports = { allowHttpTemp, clearHttpTemp, install, setBlocker, kindOf, applyDns, applyProxy, applyWebrtc, applyWebrtcAll, applyAll, proxyConfig, upgraded, isLocalHost, siteOf, stripTracking, DOH, contexts }

@@ -5,6 +5,10 @@ const { pathToFileURL } = require('url')
 const { app, session, protocol, ipcMain, net, nativeTheme, dialog, shell, Menu, BaseWindow, webContents } = require('electron')
 
 app.setName('Streifzug')
+// Chromium-Funktionen abschalten, die im lokalen Netz lauschen (mDNS für WebRTC, Chromecast-Suche).
+// Sie lösen sonst die Windows-Firewall-Abfrage aus – ein Browser braucht keine eingehenden Verbindungen.
+// Lokale IPs verbirgt Streifzug ohnehin über die WebRTC-Richtlinie.
+app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns,MediaRouter,DialMediaRouteProvider,CastMediaRouteProvider,GlobalMediaControlsCastStartStop')
 if (process.platform === 'win32') app.setAppUserModelId('de.clem.streifzug')
 
 protocol.registerSchemesAsPrivileged([
@@ -51,6 +55,7 @@ state.openTorWindow = openTorWindow
 state.torNewIdentity = async () => {
   const ses = state.sessionFor('tor')
   try { await tor.newnym() } catch {}
+  state.resetFpKey('tor')
   try { await ses.clearStorageData(); await ses.clearCache(); await ses.clearAuthCache(); await ses.closeAllConnections() } catch {}
   for (const w of [...BrowserWin.all].filter(x => x.profile === 'tor')) {
     const old = w.tabs.map(t => t.id)
@@ -89,6 +94,8 @@ state.profileClosed = async (kind) => {
   if (ses) { try { await ses.clearStorageData(); await ses.clearCache(); await ses.clearAuthCache() } catch {} }
   state.downloadStore.data.items = state.downloadStore.data.items.filter(d => !(d.ephemeral && d.state !== 'progressing'))
   state.closedTabs = state.closedTabs.filter(c => c.profile !== kind)
+  state.resetFpKey && state.resetFpKey(kind)
+  netfilter.clearHttpTemp(kind)
   if (kind === 'tor') tor.stop()
 }
 state.refreshAll = () => { for (const w of BrowserWin.all) w.pushState() }
@@ -342,16 +349,22 @@ async function suggest(q, w) {
 }
 
 // ---------- Pop-up-Blocker ----------
-ipcMain.on('sz-popup-policy', (e) => {
-  // true = Pop-ups erlaubt
+// Pro Sitzung neue Schlüssel: der Fingerprint-Schutz liefert pro Seite feste, aber nach Neustart andere Werte
+const fpKeys = { normal: require('crypto').randomBytes(32), private: require('crypto').randomBytes(32), tor: require('crypto').randomBytes(32) }
+state.resetFpKey = (kind) => { fpKeys[kind] = require('crypto').randomBytes(32) }
+const hostMatches = (host, list) => (list || []).some(d => host === d || host.endsWith('.' + d))
+ipcMain.on('sz-page-policy', (e) => {
   try {
     const top = (e.senderFrame && e.senderFrame.top && e.senderFrame.top.url) || e.sender.getURL()
     const s = state.settings.data
-    if (s.popupBlock === false) { e.returnValue = true; return }
+    const kind = netfilter.kindOf(e.sender.session) || 'normal'
     let host = ''
     try { host = new URL(top).hostname } catch {}
-    e.returnValue = (s.popupAllow || []).some(d => host === d || host.endsWith('.' + d))
-  } catch { e.returnValue = false }
+    const popups = s.popupBlock === false || hostMatches(host, s.popupAllow)
+    const fpOn = kind === 'tor' || (s.fingerprintProtect !== false && !hostMatches(host, s.fpExceptions))
+    const seed = require('crypto').createHmac('sha256', fpKeys[kind] || fpKeys.normal).update(netfilter.siteOf(host) || 'x').digest().readUInt32LE(0)
+    e.returnValue = { popups, fp: fpOn ? { seed, strict: kind === 'tor' } : null }
+  } catch { e.returnValue = { popups: false, fp: { seed: 12345, strict: false } } }
 })
 ipcMain.on('sz-popup-blocked', (e, url) => {
   const { notePopup } = require('./browser-window')
@@ -607,13 +620,16 @@ ipcMain.handle('page', async (e, cmd, ...a) => {
     case 'privacy.setList': {
       // Listen aus Textfeldern: eine Domain pro Zeile oder durch Komma getrennt
       const list = String(a[1] || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '')).filter(Boolean)
-      if (['allowHttpHosts', 'cookieExceptions', 'cookieKeep', 'popupAllow'].includes(a[0])) { S[a[0]] = [...new Set(list)]; state.settings.save() }
+      if (['allowHttpHosts', 'cookieExceptions', 'cookieKeep', 'popupAllow', 'fpExceptions'].includes(a[0])) { S[a[0]] = [...new Set(list)]; state.settings.save() }
       return S[a[0]]
     }
     case 'allowHttp': {
       let host = ''
       try { host = new URL(a[0]).hostname } catch {}
-      if (host && !S.allowHttpHosts.includes(host)) { S.allowHttpHosts.push(host); state.settings.save() }
+      if (!host) return false
+      const kind = netfilter.kindOf(e.sender.session) || 'normal'
+      if (kind === 'normal') { if (!S.allowHttpHosts.includes(host)) { S.allowHttpHosts.push(host); state.settings.save() } }
+      else netfilter.allowHttpTemp(kind, host) // privat/Tor: nur im Speicher, nie auf der Festplatte
       return true
     }
     case 'cookies.clearNow': await clearCookiesExcept(S.cookieKeep); return true

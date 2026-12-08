@@ -419,6 +419,19 @@ class BrowserWin {
           { label: 'Vollbild', accelerator: 'F11', click: () => this.win.setFullScreen(!this.win.isFullScreen()) }
         ]
       },
+      ...(this.profile !== 'tor' && t && /^https?:/.test(t.wc.getURL()) ? (() => {
+        let host = ''
+        try { host = new URL(t.wc.getURL()).hostname.replace(/^www\./, '') } catch {}
+        const S = state.settings.data
+        const off = S.fingerprintProtect === false || (S.fpExceptions || []).some(d => host === d || host.endsWith('.' + d))
+        return [{
+          label: `Fingerprint-Schutz auf ${host}`, type: 'checkbox', checked: !off, enabled: S.fingerprintProtect !== false,
+          click: () => {
+            S.fpExceptions = off ? S.fpExceptions.filter(d => !(host === d || host.endsWith('.' + d))) : [...(S.fpExceptions || []), host]
+            state.settings.save(); t.wc.reload()
+          }
+        }]
+      })() : []),
       { label: 'Auf Seite suchen…', accelerator: 'CmdOrCtrl+F', click: () => this.openFind() },
       { label: 'Drucken…', accelerator: 'CmdOrCtrl+P', enabled: !!t, click: () => t && t.wc.print() },
       { label: 'Seite speichern unter…', accelerator: 'CmdOrCtrl+S', enabled: !!t, click: () => state.savePage(t.wc, this.win) },

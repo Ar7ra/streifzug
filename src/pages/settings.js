@@ -166,6 +166,7 @@ async function renderPrivacy() {
     [S.httpsOnly, 'Nur HTTPS', 'Unverschlüsselte Seiten werden auf HTTPS umgestellt.'],
     [S.block3pCookies, 'Drittanbieter-Cookies blockiert', 'Werbenetzwerke können dich nicht über Seiten hinweg per Cookie verfolgen.'],
     [S.stripTracking, 'Tracking-Parameter entfernt', 'utm_…, fbclid, gclid usw. werden aus Links gelöscht.'],
+    [S.fingerprintProtect !== false, 'Fingerprint-Schutz', 'Canvas, WebGL und Audio liefern pro Seite leicht veränderte Werte – Seiten können dich so nicht wiedererkennen.'],
     [S.adblock, 'Werbe- und Trackerblocker', 'Bekannte Tracker werden gar nicht erst geladen.'],
     [S.webrtcProtect || proxyOn, 'WebRTC-Schutz', 'Webseiten erfahren über WebRTC nicht deine lokale bzw. echte IP.'],
     [!S.searchSuggestions, 'Keine Suchvorschläge aus dem Netz', S.searchSuggestions ? 'Jeder Tastendruck in der Adressleiste geht an deine Suchmaschine. Abschaltbar unter Einstellungen → Suche.' : 'Getipptes bleibt bei dir, bis du Enter drückst.'],
@@ -190,6 +191,12 @@ async function renderPrivacy() {
     <div class="row wrap"><div class="grow"><div class="t">Erlaubte HTTP-Seiten</div><div class="s">Eine Domain pro Zeile</div><textarea data-list="allowHttpHosts" rows="2" style="width:100%;margin-top:6px">${esc((S.allowHttpHosts || []).join('\n'))}</textarea></div></div>
     <div class="row"><div class="grow"><div class="t">WebRTC-Schutz</div><div class="s">Verhindert, dass Seiten deine lokale IP erfahren. Mit Proxy/VPN wird WebRTC ganz durch den Proxy gezwungen.</div></div>${switchHtml('webrtcProtect', S.webrtcProtect)}</div>
     <div class="row"><div class="grow"><div class="t">„Nicht verkaufen/teilen“ senden (GPC)</div><div class="s">Global Privacy Control – Seiten in der EU/Kalifornien müssen das teils beachten.</div></div>${switchHtml('gpc', S.gpc)}</div>
+  </div>
+
+  <h2 id="fingerprint">Fingerprint-Schutz</h2>
+  <div class="card">
+    <div class="row"><div class="grow"><div class="t">Fingerprinting erschweren</div><div class="s" style="white-space:normal">Wie bei Brave: Canvas-, WebGL- und Audio-Werte bekommen ein unsichtbares Rauschen, das pro Seite und Sitzung anders ist. Grafikkarten-Name und Prozessorkerne werden verallgemeinert. Im Tor-Fenster immer an, dort zusätzlich mit gerundeter Bildschirmgröße.</div></div>${switchHtml('fingerprintProtect', S.fingerprintProtect !== false)}</div>
+    <div class="row wrap"><div class="grow"><div class="t">Ausnahmen</div><div class="s">Falls eine Seite (z. B. ein Bildeditor oder Captcha) Probleme macht. Geht auch über ⋮ → „Fingerprint-Schutz auf …“.</div><textarea data-list="fpExceptions" rows="2" style="width:100%;margin-top:6px">${esc((S.fpExceptions || []).join('\n'))}</textarea></div></div>
   </div>
 
   <h2 id="popups">Pop-ups</h2>

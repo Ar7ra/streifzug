@@ -16,11 +16,12 @@ if (isTor) {
     '.onion-Adressen funktionieren.',
     'Cookies, Verlauf und Cache bleiben nur im Speicher und sind nach dem Schließen weg.',
     'Kein WebRTC-Leck, keine Kamera/Mikrofon/Standort, keine Erweiterungen, nur HTTPS.',
-    'Eingebauter Werbe- und Trackerblocker (abschaltbar unter Datenschutz & Sicherheit).'
+    'Eingebauter Werbe- und Trackerblocker (abschaltbar unter Datenschutz & Sicherheit).',
+    'Fingerprint-Schutz: Canvas/WebGL/Audio verrauscht, Grafikkarte, Kerne, Speicher und Bildschirmgröße vereinheitlicht.'
   ])
   $('#no-h').textContent = 'Das schützt es NICHT'
   $('#no').innerHTML = li([
-    'Es ist <b>nicht</b> so anonym wie der offizielle Tor Browser: Streifzug sieht aus wie ein normaler Chromium und lässt sich über „Fingerprinting“ leichter wiedererkennen.',
+    'Es ist <b>nicht</b> so anonym wie der offizielle Tor Browser: Trotz Fingerprint-Schutz sieht Streifzug aus wie ein Chromium und nicht wie alle anderen Tor-Nutzer.',
     'Wenn du dich irgendwo anmeldest, weiß die Seite natürlich, wer du bist.',
     'Downloads, die du außerhalb öffnest (PDF, Office …), können am Tor vorbei ins Netz gehen.',
     'Für Dinge, bei denen Anonymität wirklich wichtig ist: den Tor Browser von torproject.org nutzen.'
