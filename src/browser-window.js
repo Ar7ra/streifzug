@@ -156,6 +156,7 @@ class BrowserWin {
           contextIsolation: true,
           nodeIntegration: false,
           spellcheck: this.profile !== 'tor',
+          nodeIntegrationInSubFrames: true, // nur damit der Pop-up-Blocker auch in iFrames sitzt (kein Node!)
           scrollBounce: true,
           plugins: true // eingebauter PDF-Betrachter
         }
@@ -581,6 +582,7 @@ class BrowserWin {
         tor: this.profile === 'tor' ? require('./tor').getStatus() : null,
         zoom: t && !t.wc.isDestroyed() ? Math.round(t.wc.getZoomFactor() * 100) : 100,
         blocked: t ? t.blocked : 0,
+        popups: t && t.popups ? t.popups.length : 0,
         findOpen: this.findOpen,
         homeButton: state.settings.data.homeButton,
         urlWidth: state.settings.data.urlWidth,
@@ -639,7 +641,7 @@ function setupTabContents(tab) {
   wc.on('did-start-loading', () => { tab.loading = true; update() })
   wc.on('did-stop-loading', () => { tab.loading = false; update() })
   wc.on('did-start-navigation', (d) => {
-    if (d.isMainFrame && !d.isSameDocument) { tab.blocked = 0; if (!d.url.startsWith('streifzug://fehler')) tab.favicon = null; tab.pendingUrl = d.url }
+    if (d.isMainFrame && !d.isSameDocument) { tab.blocked = 0; tab.popups = []; if (!d.url.startsWith('streifzug://fehler')) tab.favicon = null; tab.pendingUrl = d.url }
   })
   wc.on('did-navigate', (e, url) => {
     tab.crashed = false
@@ -693,6 +695,11 @@ function setupPageCommon(wc, { getWin, openTab, profile = () => 'normal' }) {
         }
       }
     }
+    // Pop-up-Blocker: bekannte Werbe-/Tracker-Adressen nie öffnen
+    if (popupBlockedFor(wc) && require('./adblock').isAdUrl(url, wc.getURL())) {
+      notePopup(wc, url)
+      return { action: 'deny' }
+    }
     const background = d.disposition === 'background-tab'
     if (d.disposition === 'new-window' && d.features === '') { state.openWindow(url, profile()); return { action: 'deny' } }
     openTab(url, { background })
@@ -723,6 +730,25 @@ function setupPageCommon(wc, { getWin, openTab, profile = () => 'normal' }) {
   })
 }
 
+function popupBlockedFor(wc) {
+  const s = state.settings.data
+  if (s.popupBlock === false) return false
+  let host = ''
+  try { host = new URL(wc.getURL()).hostname } catch {}
+  return !(s.popupAllow || []).some(d => host === d || host.endsWith('.' + d))
+}
+function notePopup(wc, url) {
+  const w = tabOwner.get(wc.id)
+  if (!w) return
+  const t = w.tabById(wc.id)
+  if (!t) return
+  t.popups = t.popups || []
+  if (url && !t.popups.includes(url)) t.popups.push(url)
+  if (t.popups.length > 15) t.popups.shift()
+  if (!url && !t.popups.length) t.popups.push('')
+  w.pushState()
+}
+
 const favCache = new Map()
 async function fetchFavicon(ses, src) {
   if (!src) return null
@@ -747,4 +773,4 @@ async function fetchFavicon(ses, src) {
   return out
 }
 
-module.exports = { fetchFavicon, BrowserWin, setupPageCommon, themeColors, BAR, tabOwner, moving }
+module.exports = { popupBlockedFor, notePopup, fetchFavicon, BrowserWin, setupPageCommon, themeColors, BAR, tabOwner, moving }

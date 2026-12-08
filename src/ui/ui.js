@@ -109,6 +109,8 @@ function render() {
   $('#zoom').textContent = S.zoom + ' %'
   $('#blocked').hidden = !S.blocked
   $('#blocked').innerHTML = I.shield.replace('<svg', '<svg') + S.blocked
+  $('#popups').hidden = !S.popups
+  $('#popups').innerHTML = '<svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2"><rect x="3" y="7" width="12" height="12" rx="2"/><path d="M9 3h12v12M3 3l18 18"/></svg>' + S.popups
   $('#progress').classList.toggle('on', !!S.loading)
   document.body.classList.toggle('findopen', !!S.findOpen)
   if (S.activeId != null && $('#actions')) $('#actions').setAttribute('tab', String(S.activeId))
@@ -299,7 +301,8 @@ $('#newtab').onclick = () => { sz.send('newTab') }
 $('#star').onclick = () => sz.send('bookmark')
 $('#install').onclick = () => sz.send('install')
 $('#zoom').onclick = () => sz.send('zoomReset')
-$('#blocked').onclick = () => sz.send('openInternal', 'einstellungen')
+$('#blocked').onclick = () => sz.send('openInternal', 'datenschutz')
+$('#popups').onclick = () => { const r = $('#popups').getBoundingClientRect(); sz.send('popupMenu', r.left, r.bottom + 4) }
 $('#dl').onclick = () => sz.send('openInternal', 'downloads')
 $('#menu').onclick = () => { const r = $('#menu').getBoundingClientRect(); sz.send('menu', r.right - 260, r.bottom + 2) }
 for (const b of ['#back', '#forward']) {

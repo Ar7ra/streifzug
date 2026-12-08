@@ -341,6 +341,23 @@ async function suggest(q, w) {
   return out.slice(0, 11)
 }
 
+// ---------- Pop-up-Blocker ----------
+ipcMain.on('sz-popup-policy', (e) => {
+  // true = Pop-ups erlaubt
+  try {
+    const top = (e.senderFrame && e.senderFrame.top && e.senderFrame.top.url) || e.sender.getURL()
+    const s = state.settings.data
+    if (s.popupBlock === false) { e.returnValue = true; return }
+    let host = ''
+    try { host = new URL(top).hostname } catch {}
+    e.returnValue = (s.popupAllow || []).some(d => host === d || host.endsWith('.' + d))
+  } catch { e.returnValue = false }
+})
+ipcMain.on('sz-popup-blocked', (e, url) => {
+  const { notePopup } = require('./browser-window')
+  notePopup(e.sender, url)
+})
+
 // ---------- IPC: Leiste ----------
 function winFromUi(e) { return BrowserWin.byUi.get(e.sender.id) }
 
@@ -366,6 +383,20 @@ ipcMain.on('ui', (e, cmd, ...a) => {
     case 'openInternal': w.openInternal(a[0], a[1]); break
     case 'menu': w.showMainMenu(a[0], a[1]); break
     case 'installUpdate': updater.installNow(); break
+    case 'popupMenu': {
+      if (!t) break
+      let host = ''
+      try { host = new URL(t.wc.getURL()).hostname.replace(/^www\./, '') } catch {}
+      const list = (t.popups || []).filter(Boolean)
+      Menu.buildFromTemplate([
+        { label: `${(t.popups || []).length} Pop-up(s) blockiert`, enabled: false },
+        ...list.slice(-8).reverse().map(u => ({ label: 'Öffnen: ' + (u.length > 70 ? u.slice(0, 70) + '…' : u), click: () => w.createTab(u, { opener: t.wc }) })),
+        { type: 'separator' },
+        { label: `Pop-ups von ${host} immer erlauben`, enabled: !!host, click: () => { const S = state.settings.data; if (!S.popupAllow.includes(host)) S.popupAllow.push(host); state.settings.save(); t.popups = []; t.wc.reload() } },
+        { label: 'Pop-up-Einstellungen …', click: () => w.openInternal('datenschutz', 'popups') }
+      ]).popup({ window: w.win, x: Math.round(a[0]), y: Math.round(a[1]) })
+      break
+    }
     case 'tabMenu': w.showTabMenu(a[0], a[1], a[2]); break
     case 'extMenu': w.showExtMenu(a[0], a[1], a[2]); break
     case 'profileMenu': {
@@ -576,7 +607,7 @@ ipcMain.handle('page', async (e, cmd, ...a) => {
     case 'privacy.setList': {
       // Listen aus Textfeldern: eine Domain pro Zeile oder durch Komma getrennt
       const list = String(a[1] || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '')).filter(Boolean)
-      if (['allowHttpHosts', 'cookieExceptions', 'cookieKeep'].includes(a[0])) { S[a[0]] = [...new Set(list)]; state.settings.save() }
+      if (['allowHttpHosts', 'cookieExceptions', 'cookieKeep', 'popupAllow'].includes(a[0])) { S[a[0]] = [...new Set(list)]; state.settings.save() }
       return S[a[0]]
     }
     case 'allowHttp': {

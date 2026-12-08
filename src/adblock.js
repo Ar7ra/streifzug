@@ -11,8 +11,9 @@ async function init() {
   try {
     const { ElectronBlocker } = require('@ghostery/adblocker-electron')
     const fetch = require('cross-fetch')
-    const cache = path.join(app.getPath('userData'), 'adblock-cache.bin')
-    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch, {
+    const cache = path.join(app.getPath('userData'), 'adblock-cache-full.bin')
+    // Volle Liste: Werbung, Tracker, Cookie-Banner und andere Störer
+    blocker = await ElectronBlocker.fromPrebuiltFull(fetch, {
       path: cache,
       read: fs.promises.readFile,
       write: fs.promises.writeFile
@@ -46,4 +47,13 @@ function attach(ses) {
   if (blocker && wanted(kind)) netfilter.setBlocker(ses, blocker, true)
 }
 
-module.exports = { init, set, attach }
+// Ist eine Adresse als Werbung/Tracker bekannt? (für den Pop-up-Blocker)
+function isAdUrl(url, sourceUrl) {
+  if (!blocker) return false
+  try {
+    const { Request } = require('@ghostery/adblocker')
+    return !!blocker.match(Request.fromRawDetails({ url, sourceUrl: sourceUrl || url, type: 'main_frame' })).match
+  } catch { return false }
+}
+
+module.exports = { init, set, attach, isAdUrl }

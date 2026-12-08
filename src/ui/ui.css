@@ -101,6 +101,8 @@ svg { display: block; }
   flex: none; cursor: default; white-space: nowrap;
 }
 .chip:hover { background: var(--press); }
+#popups { display: inline-flex; align-items: center; gap: 3px; color: #d93025; }
+#popups[hidden] { display: none; }
 #blocked { display: inline-flex; align-items: center; gap: 3px; }
 #blocked svg { width: 11px; height: 11px; fill: currentColor; }
 

@@ -192,6 +192,12 @@ async function renderPrivacy() {
     <div class="row"><div class="grow"><div class="t">„Nicht verkaufen/teilen“ senden (GPC)</div><div class="s">Global Privacy Control – Seiten in der EU/Kalifornien müssen das teils beachten.</div></div>${switchHtml('gpc', S.gpc)}</div>
   </div>
 
+  <h2 id="popups">Pop-ups</h2>
+  <div class="card">
+    <div class="row"><div class="grow"><div class="t">Pop-ups blockieren</div><div class="s" style="white-space:normal">Neue Fenster/Tabs, die eine Seite ohne deinen Klick öffnen will, Pop-ups aus fremden Werbe-Rahmen und alle Pop-ups zu bekannten Werbeadressen. Blockierte Pop-ups zeigt ein rotes Symbol in der Adressleiste.</div></div>${switchHtml('popupBlock', S.popupBlock !== false)}</div>
+    <div class="row wrap"><div class="grow"><div class="t">Pop-ups erlaubt auf</div><div class="s">Eine Domain pro Zeile (z. B. für Online-Banking)</div><textarea data-list="popupAllow" rows="2" style="width:100%;margin-top:6px">${esc((S.popupAllow || []).join('\n'))}</textarea></div></div>
+  </div>
+
   <h2>Proxy / VPN</h2>
   <div class="card">
     <div class="row"><div class="grow"><div class="t">Verbindung für normale und private Fenster</div><div class="s" style="white-space:normal">Z. B. SOCKS5 deines VPN-Anbieters (Mullvad: 10.64.0.1:1080) oder ein eigener Proxy. Tor-Fenster nutzen immer Tor.</div></div>

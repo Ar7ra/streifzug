@@ -48,7 +48,9 @@ const state = {
       cookieKeep: [],
       torPath: '',
       torAdblock: true,
-      autoUpdate: true
+      autoUpdate: true,
+      popupBlock: true,
+      popupAllow: []
     })
     this.bookmarks = new Store('lesezeichen', { items: [] })
     this.history = new Store('verlauf', { items: [] })

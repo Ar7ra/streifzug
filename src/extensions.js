@@ -188,6 +188,14 @@ function convertFirefox(root, m, notes) {
     })
     // Firefox nennt Kontextmenüs "menus"
     if (!b.menus) Object.defineProperty(b, 'menus', { configurable: true, enumerable: true, get: function () { return b.contextMenus } })
+    // Übersetzungsschlüssel wie in fixLocaleKeys umschreiben (a.b → a_b)
+    if (c.i18n && c.i18n.getMessage) {
+      var orig = c.i18n.getMessage.bind(c.i18n)
+      var gm = function (name, subs) { return orig(String(name).replace(/[^A-Za-z0-9_]/g, '_'), subs) }
+      var i18n = Object.create(c.i18n); i18n.getMessage = gm
+      try { Object.defineProperty(b, 'i18n', { configurable: true, enumerable: true, value: i18n }) } catch (e) {}
+      try { c.i18n.getMessage = gm } catch (e) {}
+    }
   } catch (e) {}
 })();
 `
@@ -230,6 +238,7 @@ function convertFirefox(root, m, notes) {
   }
   for (const cs of m.content_scripts || []) if (cs.js) cs.js = [POLYFILL_NAME, ...cs.js.filter(s => s !== POLYFILL_NAME)]
   for (const f of walk(root)) if (/\.html?$/i.test(f)) injectPolyfillIntoHtml(f)
+  fixLocaleKeys(root, m, notes)
 
   // Nur-Firefox-Funktionen
   if (m.page_action && !m.browser_action && !m.action) {
@@ -241,6 +250,32 @@ function convertFirefox(root, m, notes) {
   if (m.optional_permissions) m.optional_permissions = m.optional_permissions.map(p => p === 'menus' ? 'contextMenus' : p)
   if (m.chrome_settings_overrides) delete m.chrome_settings_overrides.search_provider
   fs.writeFileSync(path.join(root, 'manifest.json'), JSON.stringify(m, null, 2))
+}
+
+// Firefox erlaubt in Übersetzungsschlüsseln z. B. Punkte, Chromium nur [A-Za-z0-9_]
+const badKey = (k) => /[^A-Za-z0-9_]/.test(k)
+const fixKey = (k) => k.replace(/[^A-Za-z0-9_]/g, '_')
+function fixLocaleKeys(root, m, notes) {
+  const dir = path.join(root, '_locales')
+  if (!fs.existsSync(dir)) return
+  let changed = 0
+  for (const loc of fs.readdirSync(dir)) {
+    const f = path.join(dir, loc, 'messages.json')
+    if (!fs.existsSync(f)) continue
+    let j
+    try { j = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')) } catch { continue }
+    if (!Object.keys(j).some(badKey)) continue
+    const out = {}
+    for (const [k, v] of Object.entries(j)) { const nk = badKey(k) ? fixKey(k) : k; if (nk !== k) changed++; if (!(nk in out)) out[nk] = v }
+    fs.writeFileSync(f, JSON.stringify(out, null, 1))
+  }
+  if (!changed) return
+  // __MSG_a.b__ in Manifest, HTML und CSS anpassen
+  const fixRefs = (s) => s.replace(/__MSG_([^_][^]*?)__/g, (all, k) => badKey(k) ? `__MSG_${fixKey(k)}__` : all)
+  const ms = fixRefs(JSON.stringify(m))
+  Object.keys(m).forEach(k => delete m[k]); Object.assign(m, JSON.parse(ms))
+  for (const f of walk(root)) if (/\.(html?|css)$/i.test(f)) { const s = fs.readFileSync(f, 'utf8'); const t = fixRefs(s); if (t !== s) fs.writeFileSync(f, t) }
+  notes.push(`${changed} Übersetzungsschlüssel für Chromium umbenannt.`)
 }
 
 async function installFromPath(file) {
